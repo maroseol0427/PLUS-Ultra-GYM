@@ -288,7 +288,7 @@ body.wi :is(#hud,#rpgH,#joy,#act,#log){display:none!important}body.mgon #boxUI,b
 </head><body>
 <canvas id="c"></canvas>
 <div id="hud" class="panel T"><div class="hrow"><button id="bMenuT" class="sm" aria-label="메뉴" aria-expanded="false">☰</button><h1>PLUS Ultra GYM<small style="font:700 11px sans-serif;color:#ff8a6a;margin-left:6px">BOXING</small></h1></div><div id="net"><i></i><span>연결 중…</span></div><div id="saveSt"></div><div id="chal" hidden></div><div id="lifeC" hidden><span id="lifeT"></span><div class="lfb"><s><i id="lf_hun"></i></s><s><i id="lf_eng"></i></s><s><i id="lf_hyg"></i></s><s><i id="lf_mood"></i></s></div></div><div id="evt" hidden></div><ul id="list"></ul></div>
-<div id="menuP" class="panel" hidden><button id="bMenu">📋 내 기록</button><button id="bLifeS">📊 선수 정보 · 합숙 생활</button><button id="bEdit">👕 의상 · 외모</button><button id="bArm">💪 팔 길이 조절</button><button id="bCard">📋 복싱 카드 · 펀치 스킬</button><button id="bFind" hidden>🔎 기구 찾기 (자동 이동)</button><button id="bChat">😀 감정표현</button><button id="bGfx">🎨 그래픽: 자동</button><button id="bMute">🔊 소리 켬</button><button id="bBoxCam">🎥 스파링 등 뒤 시점: 켬</button><button id="bChan" hidden>📍 지점 이동</button><button id="bMap" class="admonly">🗺 미니맵</button><button id="bAvatar" class="admonly">🦸 아바타 (관리자)</button><button id="bAdmin" class="admonly">🔑 관리자 패널</button><button id="bLogout">🚪 로그아웃</button></div>
+<div id="menuP" class="panel" hidden><button id="bMenu">📋 내 기록</button><button id="bLifeS">📊 선수 정보 · 합숙 생활</button><button id="bEdit">👕 의상 · 외모</button><button id="bArm">💪 팔 길이 조절</button><button id="bCard">📋 복싱 카드 · 펀치 스킬</button><button id="bFind" hidden>🔎 기구 찾기 (자동 이동)</button><button id="bChat">😀 감정표현</button><button id="bGfx">🎨 그래픽: 자동</button><button id="bMute">🔊 소리 켬</button><button id="bBoxCam">🎥 스파링 등 뒤 시점: 켬</button><button id="bChan" hidden>📍 지점 이동</button><button id="bMap" class="admonly">🗺 미니맵</button><button id="bAvatar" class="admonly">🦸 아바타 (관리자)</button><button id="bAdmT">👑 관장 모드: 끔</button><button id="bAdmin" class="admonly">🔑 관리자 패널</button><button id="bLogout">🚪 로그아웃</button></div>
 <div id="right" class="T"><div id="stats" class="panel"></div><div id="reps" class="panel" hidden><small id="repName">운동</small><strong id="repN">0</strong><small id="repSub"></small></div></div>
 <button id="bRpg" class="sm">🧬</button><div id="rpgH" hidden><div><b id="rpgT"></b><b id="rpgL"></b><s><i id="rpgX"></i></s><b id="rpgC"></b></div><div id="rpgN"></div><div id="rpgG"></div></div><div id="fadeB"><b id="fadeT"></b></div><div id="dlg" hidden><b id="dlgN"></b><p id="dlgT"></p><div id="dlgC"></div><small>누르면 다음 ▾</small></div><div id="mg" hidden><b id="mgT"></b><s><i id="mgI"></i></s><span id="mgS"></span><div id="mgB"></div></div>
 <button id="bStop" class="sm">■ 여기까지만</button><div id="endS" class="sheet" hidden><div id="endB"></div></div>
@@ -1891,10 +1891,10 @@ function addLog(name,text,color){const p=document.createElement('p'),b=document.
 function sendChat(t,target){t=clean(t);if(!t||!me)return;msgId++;lastMsg=t;say(me.ch,t);SFX.pop(.7);addLog(me.name,t,S.look.c);npcReply(t,target)}
 $('cmdF').onsubmit=e=>{e.preventDefault();const t=$('cmdIn').value.trim();$('cmdIn').value='';$('cmdIn').blur();$('cmdF').hidden=true;if(!t||!started)return;};
 // 관리자: 웹 버전은 구글 로그인 이메일 해시로, 아티팩트 버전은 채팅 코드로 켠다 (화면 쪽 판정 — 남에게 영향 주는 기능은 서버 규칙으로 따로 막을 것)
-let isAdmin=false;const ADMIN_SHA='903993fec2ed6ce5774356d08a2db4036db1ab6e160e22567282292a92d3ff41';
+let isAdmin=false,canAdm=!window.gymAdminWatch;const ADMIN_SHA='903993fec2ed6ce5774356d08a2db4036db1ab6e160e22567282292a92d3ff41';
 function buildBotTabs(){tabRow($('botR'),BOTS_ED(),()=>S.look.bot,v=>{S.look.bot=v;edFocus='bot';edited()},'bot')}
-function setAdmin(v){if(isAdmin===v)return;isAdmin=v;document.body.classList.toggle('admin',v);{const b=$('bAdmT');if(b)b.textContent='👑 관장 모드(테스트): '+(v?'켬':'끔')}if(me)buildBotTabs();if(!v&&S.look.bot==='flag')S.look.bot=S.look.g==='f'?'long':'shorts';if(me){rebuildMe();addLog('관리자',v?'관리자 모드가 켜졌어요':'관리자 모드가 꺼졌어요','#ff7eb6')}}
-if(window.gymAdminWatch)window.gymAdminWatch(async em=>setAdmin(!!em&&(await sha(em.trim().toLowerCase()))===ADMIN_SHA));
+function setAdmin(v){if(v&&!canAdm||isAdmin===v)return;isAdmin=v;document.body.classList.toggle('admin',v);{const b=$('bAdmT');if(b)b.textContent='👑 관장 모드: '+(v?'켬':'끔')}if(me)buildBotTabs();if(!v&&S.look.bot==='flag')S.look.bot=S.look.g==='f'?'long':'shorts';if(me){rebuildMe();addLog('관리자',v?'관리자 모드가 켜졌어요':'관리자 모드가 꺼졌어요','#ff7eb6')}}
+if(window.gymAdminWatch)window.gymAdminWatch(async em=>{canAdm=!!em&&(await sha(em.trim().toLowerCase()))===ADMIN_SHA;$('bAdmT').hidden=!canAdm;if(!canAdm)setAdmin(false)});$('bAdmT').hidden=!canAdm;
 {const b=$('bAdmT');if(b)b.onclick=()=>{setAdmin(!isAdmin);if(isAdmin)addLog('관장','관장 모드 — 뎀프시롤·강력펀치·미니맵·아바타·관리자 패널이 열렸어요','#ff7eb6')}}
 $('bAdmin').onclick=async()=>{if(isAdmin)return openAdmin();if(window.gymAdminLogin){try{const em=await window.gymAdminLogin();if(!em||(await sha(em.trim().toLowerCase()))!==ADMIN_SHA)addLog('관리자','관리자 계정이 아니에요','#ff8a3d')}catch(e){addLog('관리자','구글 로그인을 하지 못했어요','#ff8a3d')}}else{$('cmdF').hidden=false;$('cmdIn').focus()}if(0)addLog('관리자','채팅창에 관리자 코드를 입력하세요','#9aa1ab')};
 function openAdmin(){if(!isAdmin)return;closeSheets();const el=$('admL');el.textContent='';
@@ -2733,7 +2733,7 @@ function enter(s,msg){S=s;if(!S.name)S.name=clean($('nick').value).slice(0,10)||
  tabRow($('eyR'),EYES,()=>fcG(0),v=>fcS(0,v));tabRow($('brR'),BROWS,()=>fcG(1),v=>fcS(1,v));tabRow($('moR'),MOUTHS,()=>fcG(2),v=>fcS(2,v));tabRow($('bdR'),BEARDS,()=>fcG(3),v=>fcS(3,v),'bd');
  $('saveSt').textContent=guest?'게스트 · 이 기기에만 저장':'로그인됨 · 클라우드 저장';
  attendance();chalInit();checkTitles();setInterval(checkTitles,2000);setTag(me.ch.tag,myTag(),'#ffc533');
- $('start').hidden=true;$('rpgH').hidden=false;started=true;try{gtag('event','game_start')}catch(e){}updateStats();renderList();saveSoon();connect();getDb();if(msg)addLog('알림',msg,'#5ee08a');S.box.st.pw+=0;setBoxer(false);lifeOffline();lifeUI();setTown(true);rpgDress(me.ch);if(S.rpg.t<430&&S.rpg.q===0){doAct({act:'sleep',t:2.6,x:-35.1,z:-16.1,ry:0,bed:1,end:()=>{me.ch.pos.set(TX-33.8,0,-16);me.ch.ry=PI/2;qSay(Q())}})}else if(Q())setTimeout(()=>qSay(Q()),900)}
+ $('start').hidden=true;$('rpgH').hidden=false;started=true;try{gtag('event','game_start')}catch(e){}updateStats();renderList();saveSoon();connect();getDb();if(msg)addLog('알림',msg,'#5ee08a');S.box.st.pw+=0;setBoxer(false);lifeOffline();if(S.rpg.q<9)S.life.on=false;lifeUI();if(S.rpg.q===0&&S.rpg.t===420){S.rpg.t=960;S.rpg.att=S.life.day}setTown(false);rpgDress(me.ch);if(Q())setTimeout(()=>qSay(Q()),900)}
 $('go').onclick=()=>{audio();login()};
 $('guest').onclick=()=>{audio();guest=true;const s=S.name?S:fromStart();for(const k of['g','hs','bot'])s.look[k]=pre[k];s.look.s0=pre.s;s.look.s=tanned(pre.s,s.tan||0);if($('nick').value.trim())s.name=clean($('nick').value).slice(0,10);enter(s)};
 for(const id of['lgId','lgPw','nick'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
@@ -2955,15 +2955,15 @@ function carWin(D){if(D.cs==null||D.cs!==S.rpg.stg)return;const i=D.cs,boss=i%4=
 // ---- 이야기 퀘스트 ----
 const AT={table:[-28.5,-9.6],bed:[-34.4,-15.6],seat:[1.4,31],tray:[16,33.8],alley:[-7.6,-13.6],gym:[2,-6.2],dad:[-33.6,-11.6],bus:[17.5,-4.3],run:[-16,11],store:[-11.9,-5.2],cat:null};
 const QS=[
+ {t:'관장 강철과 이야기하기',ev:'talk:gc',gnpc:'gc',say:[['관장 강철','어이, 거기 신입! 이쪽으로 와 봐.']],talk:()=>[['관장 강철','고2라고? 샌드백 앞에서 한참 서 있던데, 눈빛은 마음에 든다.'],['관장 강철','어떤 복싱을 하고 싶나?',[['🐂 붙어서 부순다',()=>pickStyle('in')],['🦋 치고 빠진다',()=>pickStyle('ou')],['🎯 받아친다',()=>pickStyle('ct')]]],['관장 강철','좋다. 첫 글러브다. 위쪽 🥊를 눌러 끼고 샌드백부터 쳐 봐.']],rw:[20,40]},
+ {t:'샌드백 30번 치기',ev:'bag',n:30,g:[-36,24],rw:[20,40]},
+ {t:'미트 코치와 미트 훈련',ev:'mitt',g:[-26.6,33],say:[['미트 코치 현수','신입! 이번엔 내 미트에 꽂아 봐']],rw:[20,40],item:['s',1]},
+ {t:'집에 가서 아빠에게 말하기 (저녁)',ev:'talk:dad',npc:'dad',at:'dad',talk:()=>[['아빠','복싱? …너, 진심이냐?',[['진심이에요',null],['세계 챔피언이 될 거예요',()=>{S.life.mood=100}]]],['아빠','사실 아빠도 고등학교 때 링에 섰다. 엄마한텐 비밀이다.'],['아빠','받아라. 아빠가 쓰던 트렁크다.']],rw:[20,40],item:['b',1]},
  {t:'아침밥 먹기 (거실 식탁)',ev:'eat',at:'table',say:[['엄마','일어났니? 식탁에 아침 차려 놨다~']],rw:[10,15]},
  {t:'교실 내 자리에서 수업 듣기',ev:'class',at:'seat',say:[['엄마','학교 늦겠다! 길 건너 큰 건물 알지?']],rw:[15,25]},
  {t:'급식실에서 점심 먹기 (12~13시반)',ev:'lunch',at:'tray',say:[['친구 지호','야, 급식실 문 열렸다. 뛰어!']],rw:[10,20]},
  {t:'방과후(15시~) 골목의 강태와 붙기',ev:'brawl:kt',at:'alley',say:[['친구 지호','큰일이야… 강태네가 편의점 옆 골목에서 애들 돈 뺏고 있어']],rw:[20,40]},
- {t:'체육관에 찾아가기',ev:'gym',at:'gym',say:[['나','(누가 담장 너머로 보고 있었다. 명함…? "PLUS ULTRA 복싱 · 관장 강철")']],rw:[10,15]},
- {t:'관장 강철과 이야기하기',ev:'talk:gc',gnpc:'gc',talk:()=>[['관장 강철','왔군. 골목에서 봤다. 폼은 엉망인데 눈을 안 감더라.'],['관장 강철','어떤 복싱을 하고 싶나?',[['🐂 붙어서 부순다',()=>pickStyle('in')],['🦋 치고 빠진다',()=>pickStyle('ou')],['🎯 받아친다',()=>pickStyle('ct')]]],['관장 강철','좋다. 첫 글러브다. 샌드백부터 쳐 봐.']],rw:[20,40]},
- {t:'샌드백 30번 치기',ev:'bag',n:30,g:[-36,24],rw:[20,40]},
- {t:'미트 코치와 미트 훈련',ev:'mitt',g:[-26.6,33],say:[['미트 코치 현수','신입! 이번엔 내 미트에 꽂아 봐']],rw:[20,40],item:['s',1]},
- {t:'집에 가서 아빠에게 말하기 (저녁)',ev:'talk:dad',npc:'dad',at:'dad',talk:()=>[['아빠','복싱? …너, 진심이냐?',[['진심이에요',null],['세계 챔피언이 될 거예요',()=>{S.life.mood=100}]]],['아빠','사실 아빠도 고등학교 때 링에 섰다. 엄마한텐 비밀이다.'],['아빠','받아라. 아빠가 쓰던 트렁크다.']],rw:[20,40],item:['b',1]},
+ {t:'체육관으로 돌아가 시합 잡기',ev:'gym',at:'gym',say:[['친구 지호','너 싸움 말고 링에서 붙어! 관장님한테 시합 잡아 달라고 해']],rw:[10,15]},
  {t:'신인전 첫 경기 이기기 (시합 날 버스 정류장)',ev:'car',n:1,at:'bus',abs:1,say:[['관장 강철','첫 시합이 잡혔다. 왼쪽 위 🧬를 눌러서 아침·방과후·저녁에 뭘 할지 짜라.'],['관장 강철','지치면 쉬고, 체중도 맞춰야 한다. 시합 날 저울이 기다린다.']],rw:[40,60]},
  {t:'강변 러닝 코스 완주',ev:'run8',at:'run',say:[['관장 강철','다리가 없으면 주먹도 없다. 강변 뛰고 와!']],rw:[20,50]},
  {t:'편의점 상자 나르기 알바 (5개)',ev:'job',at:'store',say:[['알바생 은비','글러브 값 모은다며? 상자 좀 날라 줄래?']],rw:[20,40]},
@@ -3098,7 +3098,7 @@ let endOn=false;function endingStart(k){endOn=true;closeSheets();if(RD)stopDay()
 function endCard(k){const R=S.rpg,el=$('endB');el.textContent='';const add=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;el.append(e);return e};add('h2',ENDS[k][0]);add('p',ENDS[k][1]);add('p',`${S.name} · ${RDAY()}일 · 시합 ${R.cw}승 ${R.cl}패 (KO ${R.ck}) · 팬 ${R.fan}명 · 성적 ${Math.round(R.gr)}점`,'k');add('p',LKS.map(q=>STN[q]+' '+Math.round(bst()[q])).join(' · '),'k');if(!R.seen.includes(k))R.seen.push(k);add('p',`본 엔딩 ${R.seen.length}/7: ${Object.keys(ENDS).map(q=>R.seen.includes(q)?ENDS[q][0]:'???').join('  ')}`,'k');
  const w=document.createElement('div');w.className='row';el.append(w);const done=()=>{endOn=false;$('endS').hidden=true;me.td=null;S.rpg.uni=false;for(const o of TN)o.ev=null;rebuildMe();saveSoon()};const b=document.createElement('button');b.className='go';b.textContent='이어서 살기';b.onclick=done;const c=document.createElement('button');c.className='sm';c.textContent='🔁 2회차 (능력치 25% 물려받기)';let s=0;c.onclick=()=>{if(!s){s=1;c.textContent='정말? 레벨·커리어가 처음부터 — 한 번 더 누르기';return}done();newGen()};w.append(b,c);$('endS').hidden=false;saveSoon()}
 // 2회차: 능력치 25%·장비·코인·겉모습·본 엔딩은 남고, 레벨·스킬·커리어·날짜는 처음부터
-function newGen(){const O=S.rpg,N=blankSave().rpg;for(const k in S.box.st)S.box.st[k]*=.25;N.eq=O.eq;N.inv=O.inv;N.seen=O.seen;N.gen=O.gen+1;N.pm=O.pm;N.d0=S.life.day=Math.ceil(S.life.day/7)*7+1;N.kg=WLIM()+1.2;S.lvl=1;S.xp=0;S.rpg=N;for(const k of LKS)S.life.load[k]=0;Object.assign(S.life,{hun:70,eng:100,hyg:80,mood:80});rebuildMe();setTag(me.ch.tag,myTag(),'#ffc533');fade(()=>{setTown(true);me.bf=freshMe();banner((N.gen+1)+'회차','다시, 고2 봄',2.4);setTimeout(()=>qSay(Q()),2600)});saveSoon()}
+function newGen(){const O=S.rpg,N=blankSave().rpg;for(const k in S.box.st)S.box.st[k]*=.25;N.eq=O.eq;N.inv=O.inv;N.seen=O.seen;N.gen=O.gen+1;N.pm=O.pm;N.d0=S.life.day=Math.ceil(S.life.day/7)*7+1;N.kg=WLIM()+1.2;S.lvl=1;S.xp=0;S.rpg=N;for(const k of LKS)S.life.load[k]=0;Object.assign(S.life,{hun:70,eng:100,hyg:80,mood:80});rebuildMe();setTag(me.ch.tag,myTag(),'#ffc533');fade(()=>{S.rpg.t=960;S.rpg.att=S.life.day;setTown(false);me.bf=freshMe();banner((N.gen+1)+'회차','다시, 고2 봄',2.4);setTimeout(()=>qSay(Q()),2600)});saveSoon()}
 // ---- 매 프레임 살피는 것 ----
 let rtT=0;function raiseTick(dt){const R=S.rpg;if(!started||!me||(rtT-=dt)>0)return;rtT=.5;if(!R.d0){R.d0=S.life.day;R.kg=WLIM()+1.2}
  if(raising()&&!R.due&&R.stg<16){R.due=S.life.day+3;addLog('시합',`${COP[R.stg][0]}와의 시합이 ${DD()}일 뒤로 잡혔어요 · 🧬 육성 탭에서 하루를 계획하세요`,'#ffcf3f')}
