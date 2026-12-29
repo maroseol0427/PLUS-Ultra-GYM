@@ -27,7 +27,7 @@
   return R}
  const A=firebase.auth?firebase.auth():null,uid=()=>A&&A.currentUser?A.currentUser.uid:PID;
  if(A){const prov=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
-  window.gymAuth={async login(){try{return(await A.signInWithPopup(prov())).user}catch(e){if(e&&e.code==='auth/popup-blocked'){await A.signInWithRedirect(prov());return null}throw e}},logout:()=>A.signOut(),watch:cb=>A.onAuthStateChanged(u=>cb(u&&{uid:u.uid,email:u.email||''}))};
+  window.gymAuth={async login(){try{return(await A.signInWithPopup(prov())).user}catch(e){if(e&&e.code==='auth/popup-blocked'){await A.signInWithRedirect(prov());return null}throw e}},async guest(){return A.currentUser||(await A.signInAnonymously()).user},logout:()=>A.signOut(),watch:cb=>A.onAuthStateChanged(u=>cb(u&&{uid:u.uid,email:u.email||''}))};
   window.gymAdminWatch=cb=>A.onAuthStateChanged(u=>cb(u&&u.emailVerified?u.email:''))}
  let lobby=null;
  window.claude={use:async n=>n==='db'?db:n==='downloads'?dl:n==='room'?(lobby||(lobby=room('lobby'))):null};
