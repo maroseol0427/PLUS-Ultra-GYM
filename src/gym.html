@@ -331,7 +331,8 @@ body:not(.own) #bxF,body:not(.own) .ownonly{display:none!important}
 /* 복싱 패드: 마스터는 4칸 한 줄로 묶고, 일반 회원은 가드가 한 줄을 다 쓴다 */
 #boxUI #bxG{grid-column:1/-1!important}body.dpsok #boxUI #bxG{grid-column:span 2!important}body.dpsok:not(.own) #boxUI #bxD{grid-column:span 2!important;height:calc(var(--cl) - 4px)!important}
 body.maro #sparAsk{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)!important;right:auto!important;left:50%!important;transform:translateX(-50%)!important}body.maro #bMaroH{background:#ffcf3f;color:#1a1405}
-body.own #boxUI #bxQ{display:none!important}body.own #boxUI :is(#bxF,#bxG,#bxD,#bxSm){grid-column:span 2!important;height:42px!important;font-size:13px!important;gap:4px}body.own.admin #boxUI :is(#bxF,#bxG,#bxD,#bxSm){grid-column:span 1!important}body.own #boxUI :is(#bxD,#bxSm){font-size:0!important;place-content:center!important;place-items:center!important}body.own.admin #boxUI :is(#bxF,#bxG) kbd{display:none!important}body.own.admin #boxUI :is(#bxF,#bxG){font-size:12px!important}body.own #boxUI #bxK button{height:42px!important}
+body.own #boxUI #bxQ{display:none!important}body.own #boxUI :is(#bxF,#bxG,#bxD,#bxSm){grid-column:span 2!important;height:42px!important;font-size:13px!important;gap:4px}body.own.admin #boxUI :is(#bxF,#bxG){grid-column:span 1!important;font-size:12px!important}body.own.admin #boxUI :is(#bxF,#bxG) kbd{display:none!important}body.own #boxUI :is(#bxD,#bxSm){font-size:0!important;place-content:center!important;place-items:center!important}
+body.own #boxUI #bxD{order:0;display:grid!important;grid-auto-flow:column;gap:5px;border-color:rgba(255,207,90,.6)!important}body.own #boxUI #bxD::after{content:'뎀프시롤';font-size:13px}body.own #boxUI #bxK{grid-column:span 2;grid-template-columns:repeat(2,var(--cl))}body.own #boxUI #bxK button{height:42px!important}body.own #boxUI #bxK button:nth-child(-n+2){display:none}
 </style>
 
 <canvas id="c"></canvas>
@@ -363,8 +364,7 @@ body.own #boxUI #bxQ{display:none!important}body.own #boxUI :is(#bxF,#bxG,#bxD,#
 <div id="call" class="panel" hidden><small id="callSub"></small><strong id="callTxt"></strong><s><i id="callBar"></i></s></div>
 <div id="act">
   <form id="cmdF" class="row" hidden><input type="password" id="cmdIn" maxlength="40" placeholder="관리자 코드" autocomplete="off" aria-label="관리자 코드"><button class="go">확인</button></form>
-  <div class="chips" id="talk" hidden></div>
-  <div class="row"><button class="sm" id="bTalk" aria-expanded="false">💬 대화</button><button class="sm" id="bJump">점프</button><button class="sm" id="bHit">때리기</button><button class="sm admonly" id="bPow" style="border-color:#ff5a3d;color:#ffb199">💥 강력펀치</button><button class="sm" id="bSit" aria-pressed="false">앉기</button><button class="sm" id="bPose">포즈</button><button class="sm" id="zIn" aria-label="확대">＋</button><button class="sm" id="zOut" aria-label="축소">－</button></div>
+  <div class="row"><button class="sm" id="bJump">점프</button><button class="sm" id="bHit">🥊 글러브</button><button class="sm admonly" id="bPow" style="border-color:#ff5a3d;color:#ffb199">💥 강력펀치</button><button class="sm" id="bSit" aria-pressed="false">앉기</button><button class="sm" id="bPose">포즈</button><button class="sm" id="zIn" aria-label="확대">＋</button><button class="sm" id="zOut" aria-label="축소">－</button></div>
   <button id="use" disabled>기구 근처로</button>
 </div>
 <div id="ex" hidden>
@@ -1928,8 +1928,6 @@ function respond(o,t,n){const P=PERS[o.pers];
  speak(o,line(o,'small'))}
 
 // ---------- 채팅 / 행동 / 포즈 ----------
-const CHIPS=['안녕하세요','몇 세트 남으셨어요?','비켜주실 수 있나요?','같이 하실래요?','자세 좋네요!','수고하셨습니다'];
-CHIPS.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(started)sendChat(t)};$('talk').append(b)});
 [['wave','손 흔들기'],['flex','근육 자랑'],['high5','하이파이브'],['clap','박수']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>doEmote(k);$('emos').append(b)});
 ['1세트 남았어요','거의 끝났어요','먼저 쓰세요'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>sendChat(t,asking);$('qChips').append(b)});
 POSES.forEach(P=>{const b=document.createElement('button');b.textContent=P.n;b.onclick=()=>doPose(P.id);$('poseChips').append(b)});
@@ -2141,14 +2139,14 @@ function meBoxTick(dt){const F=me.bf,p=fighterTick(F,me.ch,dt);me.ch.mv=me.movin
  $('bxOp').hidden=!op;$('boxHud').classList.toggle('fight',!!op);if(op){$('bxOpN').textContent=name;setBar('bxOp',op)}}
 // ---------- 관리자: 뎀프시롤 · 복싱 강력펀치 ----------
 const DPW=PI*2*1.45;// 뎀프시롤 ∞ 위빙 속도(초당 1.45바퀴). 반 바퀴마다 왼훅·오른훅
-function dpsOn(v){if(v){if(!(isAdmin||node('in5'))||!me.boxer||me.ko||mitt||me.dps)return;if(me.bf.guard)boxGuard(false);me.bf.pk=null;me.dps={atk:false,n:null};me.emote={type:'bdps',t:1e9};me.ei++;SFX.whiff(1);$('bxD').classList.add('on')}
+function dpsOn(v){if(v){if(!(canAdm||node('in5'))||!me.boxer||me.ko||mitt||me.dps)return;if(me.bf.guard)boxGuard(false);me.bf.pk=null;me.dps={atk:false,n:null};me.emote={type:'bdps',t:1e9};me.ei++;SFX.whiff(1);$('bxD').classList.add('on')}
  else if(me.dps){me.dps=null;me.emote={type:me.bf.guard?'bg':'box',t:1e9};me.ei++;$('bxD').classList.remove('on')}}
 function dpsAtk(v){const D=me.dps;if(!D||D.atk===v)return;D.atk=v;D.n=null;me.emote={type:v?'bdpa':'bdps',t:1e9};me.ei++;
  if(v){banner('뎀프시롤!!','',1.1);if(bout)speak(bout.opp,pick(['뭐, 뭐야 이 움직임은?!','∞… 무한대?!','피할 수가 없어…!']))}}
 function dpsTick(dt){const D=me.dps;if(me.ko||mitt||bout&&(bout.phase==='end'||bout.kd&&bout.kd.who==='me'))return dpsOn(false);if(!D.atk)return;rushFx(.15);
  const n=Math.floor(bxT*DPW/PI);if(D.n===null)D.n=n;else if(n!==D.n){D.n=n;const side=n%2?'R':'L';SFX.whiff(.9);if(!(bout&&(bout.phase!=='fight'||bout.kd||bout.resume>0)))meImpact({kind:'h',side,key:'h'+side,dps:1})}
  if(bout&&bout.phase==='fight'&&!bout.kd){const o=bout.opp,dx=o.ch.pos.x-me.ch.pos.x,dz=o.ch.pos.z-me.ch.pos.z,d=Math.hypot(dx,dz);if(d>.7){const s=Math.min(d-.7,1.8*dt);me.ch.pos.x+=dx/d*s;me.ch.pos.z+=dz/d*s}}}
-function boxSmash(){if(!(isAdmin||node('in5'))||!me.boxer||me.ko||mitt||me.dps)return;const F=me.bf,now=performance.now();if(now<(me.smCD||0)||bout&&(bout.phase!=='fight'||bout.kd||bout.resume>0))return;me.smCD=now+900;
+function boxSmash(){if(!(canAdm||node('in5'))||!me.boxer||me.ko||mitt||me.dps)return;const F=me.bf,now=performance.now();if(now<(me.smCD||0)||bout&&(bout.phase!=='fight'||bout.kd||bout.resume>0))return;me.smCD=now+900;
  throwPunch(F,me.ch,'p','R');F.st=Math.min(100,F.st+PCOST.pR);F.pk.sm=1;me.emote={type:'bpR',t:1e9};me.ei++;SFX.whiff(1.6)}
 function smashHit(){const ch=me.ch,f=[Math.sin(ch.ry),Math.cos(ch.ry)],y=stageY(ch.pos.x,ch.pos.z)+1.45;
  if(bout){const o=bout.opp,F=o.bf,dx=o.ch.pos.x-ch.pos.x,dz=o.ch.pos.z-ch.pos.z;if(bout.phase!=='fight'||bout.kd||Math.hypot(dx,dz)>2.4){SFX.whiff(1.2);return}
@@ -2602,8 +2600,6 @@ function openFind(){closeSheets();const el=$('findL');el.textContent='';const by
   b.onclick=()=>{const p=me.ch.pos;goEq(free.sort((a,c)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(c.x-p.x,c.z-p.z))[0])};el.append(b)}$('findS').hidden=false}
 $('bFind').onclick=openFind;$('findX').onclick=closeSheets;
 // 대화 버튼 접기/펴기 (기억)
-{const set=v=>{$('talk').hidden=!v;$('bTalk').setAttribute('aria-expanded',v);$('bTalk').setAttribute('aria-pressed',v);try{localStorage.setItem('gymTalk',v?'1':'0')}catch{}};
- set((()=>{try{return localStorage.getItem('gymTalk')??'0'}catch{return '0'}})()==='1');$('bTalk').onclick=()=>set($('talk').hidden);addEventListener('keydown',e=>{if(e.code==='KeyT'&&!isTyping(e)&&started)set($('talk').hidden)})}
 // 능력치 패널 접기 (작은 화면은 기본 접힘)
 {const st=$('stats'),set=v=>{st.classList.toggle('mini',v);try{localStorage.setItem('gymStatsMini',v?'1':'0')}catch{}};set((()=>{try{return localStorage.getItem('gymStatsMini')??(VW()<=460?'1':'0')}catch{return (VW()<=460?'1':'0')}})()==='1');st.addEventListener('click',e=>{if(e.target.closest('.top'))set(!st.classList.contains('mini'))})}
 // 그래픽 설정: 자동 / 고화질 / 저사양(해상도↓·거울 끔·시야↓)
@@ -3016,7 +3012,7 @@ const BEAM=(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,14,16
 const waitM=q=>q&&q.ev==='car'&&S.rpg.stg<16&&DD()>0;function qPos(){const q=Q();if(!q||waitM(q)||RD)return null;if(TWN){if(q.at)return[TX+AT[q.at][0],AT[q.at][1]];return q.gnpc||q.g||q.ev==='enh'?(q.ev==='enh'?null:[TX+2,-6.2]):null}if(VEN)return null;if(q.g)return q.g;if(q.gnpc){const o=npcs.find(n=>n.boxer&&n.boxer.id===q.gnpc);return[o.ch.pos.x,o.ch.pos.z]}if(q.at==='gym')return null;return q.at?[-30,21.7]:null}
 function rpgHud(){if(!started||!S.rpg)return;const q=Q(),R=S.rpg,p=qPos();let a='';if(p){const dx=p[0]-me.ch.pos.x,dz=p[1]-me.ch.pos.z,d=Math.hypot(dx,dz),r=Math.atan2(dx,dz)-cur.y;a=' '+['↓','↘','→','↗','↑','↖','←','↙'][((Math.round(r/(PI/4))%8)+8)%8]+' '+Math.round(d)+'m'}BEAM.visible=!!p&&!bout&&!MG&&!me.td&&Math.hypot(p[0]-me.ch.pos.x,p[1]-me.ch.pos.z)>3;if(p)BEAM.position.set(p[0],7,p[1]);
  $('rpgT').textContent=`${WD[wday()]} ${hhmm()}${raising()&&R.stg<16&&R.due?DD()>0?` · D-${DD()}`:' · 🔥시합 날':''}${TWN&&schoolDay()&&HR()>=8&&HR()<9&&R.att!==S.life.day?' ⏰등교':''}`;$('rpgL').textContent='Lv.'+S.lvl;$('rpgX').style.width=clamp(S.xp/(S.lvl*40),0,1)*100+'%';$('rpgC').textContent='🪙'+Math.round(S.coins);const L=S.life;$('rpgN').textContent=`🍚${Math.round(L.hun)} ⚡${Math.round(L.eng)} 🚿${Math.round(L.hyg)} 😊${Math.round(L.mood)}`;
- if(!RUN)$('rpgG').textContent=RD?(RD.all?'⏩ 코치 일정대로 진행 중':'▶ 하루 진행 중'):waitM(q)?`🥊 ${COP[R.stg][0]}전 D-${DD()} · 🧬에서 하루를 계획하세요`:q?`❗ ${q.t}${(q.n||1)>1&&!q.abs?` ${R.qp}/${q.n}`:''}${a}`:'자유 시간 · 하고 싶은 걸 하세요';const n=stPts()+skPts();$('bRpg').classList.toggle('dot',n>0);document.body.classList.toggle('dpsok',isAdmin||node('in5'))}
+ if(!RUN)$('rpgG').textContent=RD?(RD.all?'⏩ 코치 일정대로 진행 중':'▶ 하루 진행 중'):waitM(q)?`🥊 ${COP[R.stg][0]}전 D-${DD()} · 🧬에서 하루를 계획하세요`:q?`❗ ${q.t}${(q.n||1)>1&&!q.abs?` ${R.qp}/${q.n}`:''}${a}`:'자유 시간 · 하고 싶은 걸 하세요';const n=stPts()+skPts();$('bRpg').classList.toggle('dot',n>0);document.body.classList.toggle('dpsok',canAdm||node('in5'))}
 setInterval(rpgHud,250);
 // ---- 선수 화면 ----
 let rTab='pl';function openRpg(t){if(bout||MG||me.td||RD||endOn||WATCH)return;closeSheets();rTab=t||rTab;const el=$('rpgB');el.textContent='';const R=S.rpg,add=(tag,cls,txt,p=el)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;p.append(e);return e},btn=(txt,f,p,dis)=>{const b=add('button','sm',txt,p);b.disabled=!!dis;b.onclick=()=>{f();saveSoon();const y=$('rpgS').scrollTop;openRpg();$('rpgS').scrollTop=y};return b};
