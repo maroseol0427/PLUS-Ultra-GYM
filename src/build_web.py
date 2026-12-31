@@ -23,13 +23,13 @@ let gUser=null;const inApp=()=>/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|DaumA
 function gUI(){if(gUser&&!gUser.email)gUser=null;$('gTxt').textContent=gUser?`${gUser.email.replace(/^(.{2}).*(@.*)$/,'$1***$2')} 로 시작하기`:'Google로 시작하기';$('gOut').hidden=!gUser}
 if(window.gymAuth){gymAuth.watch(u=>{gUser=u;gUI();if(!u&&started)location.reload()});gUI();
  if(inApp())lgMsg('카카오톡·인스타 같은 앱 안 브라우저에서는 구글 로그인이 막혀요. 크롬이나 사파리로 열어주세요',true)}
-function listenKick(uid){const t0=Date.now();try{db.doc('kick/'+uid).onSnapshot(s=>{const v=s.exists?+s.data():0;if(v>t0){started=false;document.body.innerHTML='<div style="display:grid;place-items:center;height:100vh;background:#0b0d12;color:#fff;font:16px sans-serif;text-align:center;padding:20px">참피온이 내보냈어요.<br>잠시 후 다시 들어와 주세요.</div>';setTimeout(()=>location.reload(),5000)}})}catch{}}
+function listenKick(uid){const t0=Date.now();try{db.doc('kick/'+uid).onSnapshot(s=>{const v=s.exists?+s.data():0;if(v>t0){started=false;document.body.innerHTML='<div style="display:grid;place-items:center;height:100vh;background:#0b0d12;color:#fff;font:16px sans-serif;text-align:center;padding:20px">마스터가 내보냈어요.<br>잠시 후 다시 들어와 주세요.</div>';setTimeout(()=>location.reload(),5000)}})}catch{}}
 $('gOut').onclick=async()=>{try{await gymAuth.logout()}catch{}gUser=null;gUI()};
 $('bLogout').onclick=async()=>{try{saveSoon();await cloudFlush();await gymAuth.logout()}catch{}location.reload()};
 // 게스트: 파이어베이스 익명 로그인으로 들어와 서로 보인다. 저장은 이 기기에만. 내보내진 게스트는 10분 동안 못 들어온다
 $('guest').onclick=async()=>{audio();const bt=$('guest');bt.disabled=true;lgMsg('들어가는 중…');let uid='';
- try{const u=window.gymAuth&&await gymAuth.guest();if(u){uid=u.uid;await getDb();const k=await db.doc('kick/'+uid).get(),v=k.exists?+k.data():0;if(Date.now()-v<6e5){lgMsg('참피온이 내보냈어요. '+Math.ceil((6e5-(Date.now()-v))/6e4)+'분 뒤에 다시 들어올 수 있어요',true);bt.disabled=false;return}}}catch(e){uid=''}
- guest=true;const s=S.name?S:fromStart();for(const k of['g','hs','bot'])s.look[k]=pre[k];s.look.s0=pre.s;s.look.s=tanned(pre.s,s.tan||0);if($('nick').value.trim())s.name=clean($('nick').value).slice(0,10);if(/관장|참피온/.test(s.name))s.name='게스트';enter(s,'게스트로 들어왔어요. 기록은 이 기기에만 저장돼요');if(uid)listenKick(uid);else addLog('접속','서버에 연결하지 못해 혼자 플레이해요','#ff8a3d');bt.disabled=false};
+ try{const u=window.gymAuth&&await gymAuth.guest();if(u){uid=u.uid;await getDb();const k=await db.doc('kick/'+uid).get(),v=k.exists?+k.data():0;if(Date.now()-v<6e5){lgMsg('마스터가 내보냈어요. '+Math.ceil((6e5-(Date.now()-v))/6e4)+'분 뒤에 다시 들어올 수 있어요',true);bt.disabled=false;return}}}catch(e){uid=''}
+ guest=true;const s=S.name?S:fromStart();for(const k of['g','hs','bot'])s.look[k]=pre[k];s.look.s0=pre.s;s.look.s=tanned(pre.s,s.tan||0);if($('nick').value.trim())s.name=clean($('nick').value).slice(0,10);if(/관장|마스터|참피온/.test(s.name))s.name='게스트';enter(s,'게스트로 들어왔어요. 기록은 이 기기에만 저장돼요');if(uid)listenKick(uid);else addLog('접속','서버에 연결하지 못해 혼자 플레이해요','#ff8a3d');bt.disabled=false};
 $('gGo').onclick=async()=>{audio();if(!window.gymAuth)return lgMsg('서버에 연결하지 못했어요. 새로고침 해 주세요',true);
  if(inApp()){if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return}return lgMsg('오른쪽 위 ⋯ 메뉴에서 "다른 브라우저로 열기"를 눌러 크롬이나 사파리로 열어주세요',true)}
  $('gGo').disabled=true;lgMsg('구글 계정 확인 중…');
